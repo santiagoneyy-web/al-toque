@@ -457,7 +457,7 @@ class SupabaseBackend {
       const cambiados = filas.filter(f => previo.get(f.id) !== JSON.stringify(f));
       const ids = new Set(filas.map(f => f.id));
       const borrados = [...previo.keys()].filter(id => !ids.has(id));
-      if (cambiados.length) await this.req(`/rest/v1/${tabla}`, {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(cambiados.map(aSnake))});
+      if (cambiados.length){ const filasS = cambiados.map(aSnake), cols = [...new Set(filasS.flatMap(Object.keys))]; await this.req(`/rest/v1/${tabla}`, {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(filasS.map(o => Object.fromEntries(cols.map(k => [k, k in o ? o[k] : null]))))}); } // todas las filas con las mismas columnas (PostgREST)
       if (borrados.length) await this.req(`/rest/v1/${tabla}?id=in.(${borrados.map(id => '"' + encodeURIComponent(id) + '"').join(',')})`, {method: 'DELETE'});
       this.ultimo[col] = new Map(filas.map(f => [f.id, JSON.stringify(f)]));
     }
